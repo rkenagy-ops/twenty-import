@@ -6,8 +6,8 @@ import { RecordCalendarCardCellHoveredPortal } from '@/object-record/record-cale
 import { RecordCalendarCardBody } from '@/object-record/record-calendar/record-calendar-card/components/RecordCalendarCardBody';
 import { RecordCalendarCardHeader } from '@/object-record/record-calendar/record-calendar-card/components/RecordCalendarCardHeader';
 import { RECORD_CALENDAR_CARD_CLICK_OUTSIDE_ID } from '@/object-record/record-calendar/record-calendar-card/constants/RecordCalendarCardClickOutsideId';
-import { RECORD_CALENDAR_CARD_INPUT_ID_PREFIX } from '@/object-record/record-calendar/record-calendar-card/constants/RecordCalendarCardInputIdPrefix';
 import { RecordCalendarCardComponentInstanceContext } from '@/object-record/record-calendar/record-calendar-card/states/contexts/RecordCalendarCardComponentInstanceContext';
+import { getRecordCalendarCardInstanceIdPrefix } from '@/object-record/record-calendar/record-calendar-card/utils/getRecordCalendarCardInstanceIdPrefix';
 import { isRecordCalendarCardSelectedComponentFamilyState } from '@/object-record/record-calendar/record-calendar-card/states/isRecordCalendarCardSelectedComponentFamilyState';
 import { RecordCalendarComponentInstanceContext } from '@/object-record/record-calendar/states/contexts/RecordCalendarComponentInstanceContext';
 import { RecordCard } from '@/object-record/record-card/components/RecordCard';
@@ -35,9 +35,13 @@ const StyledRecordCardContainer = styled.div`
 
 type RecordCalendarCardProps = {
   recordId: string;
+  calendarDay: string;
 };
 
-export const RecordCalendarCard = ({ recordId }: RecordCalendarCardProps) => {
+export const RecordCalendarCard = ({
+  recordId,
+  calendarDay,
+}: RecordCalendarCardProps) => {
   const { currentView } = useGetCurrentViewOnly();
 
   const isCompactModeActive = currentView?.isCompact ?? false;
@@ -96,11 +100,13 @@ export const RecordCalendarCard = ({ recordId }: RecordCalendarCardProps) => {
   return (
     <RecordCalendarCardComponentInstanceContext.Provider
       value={{
-        instanceId: recordId,
+        instanceId: `${recordId}-${calendarDay}`,
       }}
     >
       <RecordFieldsScopeContextProvider
-        value={{ scopeInstanceId: RECORD_CALENDAR_CARD_INPUT_ID_PREFIX }}
+        value={{
+          scopeInstanceId: getRecordCalendarCardInstanceIdPrefix(calendarDay),
+        }}
       >
         <StyledContainer onContextMenu={handleContextMenuOpen}>
           <StyledRecordCardContainer>
@@ -113,13 +119,20 @@ export const RecordCalendarCard = ({ recordId }: RecordCalendarCardProps) => {
               <AnimatedEaseInOut isOpen={!isCompactModeActive} initial={false}>
                 <RecordCalendarCardBody
                   recordId={recordId}
+                  calendarDay={calendarDay}
                   isRecordReadOnly={false}
                 />
               </AnimatedEaseInOut>
             </RecordCard>
           </StyledRecordCardContainer>
-          <RecordCalendarCardCellHoveredPortal recordId={recordId} />
-          <RecordCalendarCardCellEditModePortal recordId={recordId} />
+          <RecordCalendarCardCellHoveredPortal
+            recordId={recordId}
+            calendarDay={calendarDay}
+          />
+          <RecordCalendarCardCellEditModePortal
+            recordId={recordId}
+            calendarDay={calendarDay}
+          />
         </StyledContainer>
       </RecordFieldsScopeContextProvider>
     </RecordCalendarCardComponentInstanceContext.Provider>
