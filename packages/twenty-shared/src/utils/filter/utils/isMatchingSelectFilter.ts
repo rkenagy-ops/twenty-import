@@ -64,6 +64,18 @@ export const isMatchingSelectFilter = ({
 
       return comparison !== null && comparison <= 0;
     }
+    case selectFilter.gt !== undefined: {
+      return value > selectFilter.gt;
+    }
+    case selectFilter.gte !== undefined: {
+      return value >= selectFilter.gte;
+    }
+    case selectFilter.lt !== undefined: {
+      return value < selectFilter.lt;
+    }
+    case selectFilter.lte !== undefined: {
+      return value <= selectFilter.lte;
+    }
     default: {
       throw new Error(
         `Unexpected value for select filter : ${JSON.stringify(selectFilter)}`,
