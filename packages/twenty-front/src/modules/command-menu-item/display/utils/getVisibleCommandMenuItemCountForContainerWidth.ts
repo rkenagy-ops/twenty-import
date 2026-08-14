@@ -3,6 +3,7 @@ type GetVisibleCommandMenuItemCountForContainerWidthParams = {
   commandMenuItemWidthsByKey: Record<string, number>;
   commandMenuItemsContainerWidth: number;
   commandMenuItemsGapWidth: number;
+  commandMenuItemsLeadingActionWidth?: number;
 };
 
 export const getVisibleCommandMenuItemCountForContainerWidth = ({
@@ -10,10 +11,18 @@ export const getVisibleCommandMenuItemCountForContainerWidth = ({
   commandMenuItemWidthsByKey,
   commandMenuItemsContainerWidth,
   commandMenuItemsGapWidth,
+  commandMenuItemsLeadingActionWidth = 0,
 }: GetVisibleCommandMenuItemCountForContainerWidthParams): number => {
   if (commandMenuItemsContainerWidth <= 0) {
     return commandMenuItemKeysInDisplayOrder.length;
   }
+
+  const availableContainerWidth =
+    commandMenuItemsLeadingActionWidth > 0
+      ? commandMenuItemsContainerWidth -
+        commandMenuItemsLeadingActionWidth -
+        commandMenuItemsGapWidth
+      : commandMenuItemsContainerWidth;
 
   let usedWidth = 0;
   let visibleCommandMenuItemCount = 0;
@@ -30,7 +39,7 @@ export const getVisibleCommandMenuItemCountForContainerWidth = ({
         ? commandMenuItemWidth
         : usedWidth + commandMenuItemsGapWidth + commandMenuItemWidth;
 
-    if (nextWidth > commandMenuItemsContainerWidth) {
+    if (nextWidth > availableContainerWidth) {
       break;
     }
 
